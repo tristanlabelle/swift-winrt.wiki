@@ -24,7 +24,7 @@ As pertains to namespacing, a Swift WinRT bindings should provide:
 - An analogue to the concept of `using` declarations, since using fully qualified .NET names everywhere would be very verbose.
 - As much as possible, no special magic for Windows SDK `winmd` files.
 
-## Reasoning
+## Constrained choices
 ### Map .NET assemblies to Swift modules one-to-one or many-to-one
 .NET assemblies commonly defines types under multiple namespaces that reference one another in cyclic dependency graphs. Since Swift modules must form an acyclic dependency graph, .NET namespaces cannot be mapped to Swift modules directly. Some specific assemblies might define types in multiple namespaces such that all dependencies flow in a single direction (for example, `Windows.UI` to `Windows.Foundation`), but this assumption is not generalizable and may be brittle since there is no such enforcement in .NET. Unfortunately, this means that the huge `Windows.Foundation.UniversalApiContract.winmd` file probably cannot be split into multiple modules.
 
