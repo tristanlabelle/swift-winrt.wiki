@@ -26,14 +26,14 @@ As pertains to namespacing, a Swift WinRT bindings should provide:
 
 ## Reasoning
 ### Map .NET assemblies to Swift modules one-to-one or many-to-one
-.NET assemblies commonly defines types under multiple namespaces that reference one another in cyclic dependency graphs. Since Swift modules must form an acyclic dependency graph, .NET namespaces cannot be mapped to Swift modules directly. Some specific assemblies might define types in multiple namespaces such that all dependencies flow in a single direction (for example, `Windows.UI` to `Windows.Foundation`), but this assumption is not generalizable and may be brittle since there is no such enforcement in .NET. Unfortunately, this means that the huge `Windows.Foundation.UniversalApiContract` `winmd` file probably cannot be split into multiple modules.
+.NET assemblies commonly defines types under multiple namespaces that reference one another in cyclic dependency graphs. Since Swift modules must form an acyclic dependency graph, .NET namespaces cannot be mapped to Swift modules directly. Some specific assemblies might define types in multiple namespaces such that all dependencies flow in a single direction (for example, `Windows.UI` to `Windows.Foundation`), but this assumption is not generalizable and may be brittle since there is no such enforcement in .NET. Unfortunately, this means that the huge `Windows.Foundation.UniversalApiContract.winmd` file probably cannot be split into multiple modules.
 
 There is a natural one-to-one mapping from .NET assemblies to Swift modules because both form acyclic dependency graphs. In some instances, however, it may be desirable to combine multiple .NET assemblies into a single Swift module (conceptually `ilmerge` the .NET assemblies):
 - With Windows SDK reference contract assemblies, whose high granularity doesn't need to be exposed in the binding.
 - With `WinMetadata` assemblies, because they form dependency cycles. This is essentially the same as using the pre-merged `UnionMetadata` `winmd` files.
 
 ### Reflect fully qualified .NET names in Swift
-.NET assembly authors tend to avoid using the same type names in different namespaces, but this nevertheless happens since it is not enforced. For example, in `Windows.Foundation.UniversalApiContract`, we find:
+.NET assembly authors tend to avoid using the same type names in different namespaces, but this nevertheless happens since it is not enforced. For example, in `Windows.Foundation.UniversalApiContract.winmd`, we find:
 
 ```
 AnimationDirection: Windows.UI.Composition, Windows.UI.Xaml.Controls.Primitives
