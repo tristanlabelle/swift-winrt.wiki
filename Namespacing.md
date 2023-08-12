@@ -31,3 +31,41 @@ As pertains to namespacing, a Swift WinRT bindings should provide:
 There is a natural one-to-one mapping from .NET assemblies to Swift modules because both form acyclic dependency graphs. In some instances, however, it may be desirable to combine multiple .NET assemblies into a single Swift module (conceptually `ilmerge` the .NET assemblies):
 - With Windows SDK reference contract assemblies, whose high granularity doesn't need to be exposed in the binding.
 - With `WinMetadata` assemblies, because they form dependency cycles. This is essentially the same as using the pre-merged `UnionMetadata` `winmd` files.
+
+### Reflect fully qualified .NET names in Swift
+.NET assembly authors tend to avoid using the same type names in different namespaces, but this nevertheless happens since it is not enforced. For example, in `Windows.Foundation.UniversalApiContract`, we find:
+
+```
+AnimationDirection: Windows.UI.Composition, Windows.UI.Xaml.Controls.Primitives
+BackgroundActivatedEventArgs: Windows.ApplicationModel.Activation, Windows.UI.WebUI
+CompositionTarget: Windows.UI.Composition, Windows.UI.Xaml.Media
+EnteredBackgroundEventArgs: Windows.ApplicationModel, Windows.UI.WebUI
+EnteredBackgroundEventHandler: Windows.UI.WebUI, Windows.UI.Xaml
+LeavingBackgroundEventArgs: Windows.ApplicationModel, Windows.UI.WebUI
+LeavingBackgroundEventHandler: Windows.UI.WebUI, Windows.UI.Xaml
+NavigatedEventHandler: Windows.UI.WebUI, Windows.UI.Xaml.Navigation
+PackageStatus: Windows.ApplicationModel, Windows.Management.Deployment
+Panel: Windows.Devices.Enumeration, Windows.UI.Xaml.Controls
+PlaybackRateChangeRequestedEventArgs: Windows.Media, Windows.Media.PlayTo
+SuspendingDeferral: Windows.ApplicationModel, Windows.UI.WebUI
+SuspendingEventArgs: Windows.ApplicationModel, Windows.UI.WebUI
+SuspendingEventHandler: Windows.UI.WebUI, Windows.UI.Xaml
+SuspendingOperation: Windows.ApplicationModel, Windows.UI.WebUI
+```
+
+The only generalized solution to avoid name clashes is to generate qualified names in Swift. This could take a few forms:
+
+```
+extension Windows.UI.Composition { class CompositionTarget } // Using `enum`s as namespaces, but see further discussion.
+class Windows_UI_Composition_CompositionTarget
+class WindowsUIComposition_CompositionTarget
+```
+
+Most assemblies use a common namespace prefix for types, which could be omitted since the module can be used as additional disambiguation:
+
+```
+// Module Windows
+extension UI.Composition { class CompositionTarget }
+class UI_Composition_CompositionTarget
+class UIComposition_CompositionTarget
+```
