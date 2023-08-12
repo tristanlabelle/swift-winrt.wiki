@@ -2,7 +2,7 @@ This page describes `swift-winrt`'s approach to mapping type names from .NET to 
 
 # Solution
 
-- .NET assemblies are mapped to Swift modules one-to-one or many-to-one. For example, the `Windows.Foundation.FoundationContract` assembly can become the `WindowsFoundation` module.
+- .NET assemblies are mapped to Swift modules one-to-one or many-to-one (this is configurable). For example, the `Windows.Foundation.FoundationContract.winmd` assembly could map to a `WindowsFoundation` Swift module, or the various reference contract `winmd` files could all map to a single `WindowsUniversalApi` Swift module.
 - .NET types names are mapped to Swift types with following the `NamespaceSubnamespace_TypeName` format. For example, `Windows.UI.Composition.CompositionTarget` becomes `WindowsUIComposition_CompositionTarget`.
 - .NET type parameter arity suffixes are dropped if there is no clash within the current assembly, and otherwise preserved with an `_` separator. For example, ``Windows.Foundation.IVector`1`` becomes `WindowsFoundation_IVector`, but ``System.Action`1`` would become `System_Action_1`.
 - Alias Swift modules can be generated to mimic using statements. For example, a `WindowsUIComposition` module can be generated which would import the `WindowsUniversalApi` module and export `typealias`es for every type in the relevant namespace using `typealias CompositionTarget = WindowsUIComposition_CompositionTarget`. This also enables the `WindowsUIComposition.CompositionTarget` syntax in consumers, which works with protocols too.
